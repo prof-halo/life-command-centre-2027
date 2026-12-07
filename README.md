@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 2027 Life Command Centre
 
-## Getting Started
+Private, invite-only personal operating system for 2027. FOCUS. BUILD. CONSOLIDATE. GROW.
 
-First, run the development server:
+- **App:** Next.js 15 (App Router) PWA, Tailwind CSS v4, installable on Android/Windows/Mac.
+- **Backend:** Supabase (Auth, Postgres with row-level security, Storage). Project ref `irkkigkccgtqcrjvzklx` (eu-west-2).
+- **Hosting:** Netlify (`netlify.toml`).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Security model
+- No public registration: a database trigger rejects any sign-up whose email has not been invited (`public.invitations`).
+- Every row has an `owner_id`; RLS allows the owner, and future delegated users only for modules granted in `module_permissions`.
+- The Family module can never be delegated (constraint + policy). Rows marked `is_private` are owner-only.
+- Manual goal progress changes require an explanation and are written to an append-only log.
+- Historical August 2026 finance figures live in `fin_reference_figures` and are never used as balances.
+
+## First run
+1. Add the owner invitation (run once in the Supabase SQL editor):
+   `insert into public.invitations(email, role) values ('<owner email>', 'owner');`
+2. Open the app, choose "I have an invitation", and create a strong password. The 2027 goals, milestones, businesses, categories, habits and review schedules are seeded automatically.
+3. In Supabase → Authentication → Sign In / Providers, turn off "Allow new users to sign up" after the owner account exists, and set the minimum password length to 12.
+
+## Develop
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+cp .env.example .env.local
+npm install
+npm run dev
+```
+Migrations are in `supabase/migrations` (already applied to the project).
