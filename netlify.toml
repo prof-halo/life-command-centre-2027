@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = ".next"
 
+# Public values only (the publishable key is designed to ship to browsers).
+# Secrets never go here. Site env vars set in the Netlify UI override these.
+[build.environment]
+  NEXT_PUBLIC_SUPABASE_URL = "https://irkkigkccgtqcrjvzklx.supabase.co"
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nNr0YCIj7ze4ybGkDk_Z3A_eJSELtn6"
+  NODE_VERSION = "20"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
