@@ -8,7 +8,6 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: { default: "2027 Life Command Centre", template: "%s · Life Command Centre" },
   description: "FOCUS. BUILD. CONSOLIDATE. GROW.",
-  manifest: "/manifest.webmanifest",
   applicationName: "Life Command Centre",
   appleWebApp: { capable: true, title: "LCC 2027", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
@@ -33,6 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-GH" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* use-credentials so the manifest still loads if the host requires a login cookie */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
       </head>
       <body>
         {children}
