@@ -1,4 +1,4 @@
-// 2027 Life Command Centre notifier.
+// Essuman Life OS 2027 notifier.
 // Called every 5 minutes by pg_cron (x-cron-secret header) and on demand by the
 // signed-in owner for a test notification (Authorization: Bearer <user JWT>).
 // Africa/Accra is UTC+0 with no daylight saving, so UTC wall time == Ghana time.
@@ -170,7 +170,7 @@ async function sendEmail(owner: string, email: string | null, m: Msg, type: stri
   const key = (await secret("resend_api_key")) ?? Deno.env.get("RESEND_API_KEY") ?? null;
   if (!key) { await log(owner, type, "email", email, at, "skipped", "Email provider not connected (add a Resend API key)", null, null); return; }
   if (!email) { await log(owner, type, "email", null, at, "failed", "No email address on the account", null, null); return; }
-  const from = (await secret("email_from")) ?? "Life Command Centre <onboarding@resend.dev>";
+  const from = (await secret("email_from")) ?? "Essuman Life OS <onboarding@resend.dev>";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [email], subject: m.title, html: m.html ?? `<p>${esc(m.body)}</p><p><a href="${APP_URL}${m.url}">Open the app</a></p>` }),
