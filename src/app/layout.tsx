@@ -6,10 +6,10 @@ import { ServiceWorker } from "@/components/ServiceWorker";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: { default: "2027 Life Command Centre", template: "%s · Life Command Centre" },
+  title: { default: "Essuman Life OS 2027", template: "%s · Essuman Life OS" },
   description: "FOCUS. BUILD. CONSOLIDATE. GROW.",
-  applicationName: "Life Command Centre",
-  appleWebApp: { capable: true, title: "LCC 2027", statusBarStyle: "black-translucent" },
+  applicationName: "Essuman Life OS",
+  appleWebApp: { capable: true, title: "Essuman OS", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
   robots: { index: false, follow: false },
 };

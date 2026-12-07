@@ -36,6 +36,6 @@ export async function GET(request: Request) {
     const buf = await toXlsx(TABLES.map((t) => ({ name: t, rows: data[t] as Record<string, unknown>[] })));
     return new NextResponse(new Uint8Array(buf), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${name}.xlsx"`, "Cache-Control": "no-store" } });
   }
-  const body = JSON.stringify({ app: "2027 Life Command Centre", exported_at: new Date().toISOString(), schema_version: 7, data }, null, 1);
+  const body = JSON.stringify({ app: "Essuman Life OS 2027", exported_at: new Date().toISOString(), schema_version: 7, data }, null, 1);
   return new NextResponse(body, { headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="${name}.json"`, "Cache-Control": "no-store" } });
 }

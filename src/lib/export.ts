@@ -4,7 +4,7 @@ export type Sheet = { name: string; rows: Record<string, unknown>[] };
 
 export async function toXlsx(sheets: Sheet[]) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "2027 Life Command Centre";
+  wb.creator = "Essuman Life OS 2027";
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31));
     const cols = Array.from(new Set(s.rows.flatMap((r) => Object.keys(r))));

@@ -1,4 +1,4 @@
-// 2027 Life Command Centre service worker: offline shell + push notifications.
+// Essuman Life OS 2027 service worker: offline shell + push notifications.
 const CACHE = "lcc-shell-v1";
 const SHELL = ["/offline.html", "/icons/icon-192.png", "/manifest.webmanifest"];
 
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("push", (e) => {
-  let data = { title: "Life Command Centre", body: "", url: "/" };
+  let data = { title: "Essuman Life OS", body: "", url: "/" };
   try { data = { ...data, ...e.data.json() }; } catch { if (e.data) data.body = e.data.text(); }
   e.waitUntil(self.registration.showNotification(data.title, {
     body: data.body, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
