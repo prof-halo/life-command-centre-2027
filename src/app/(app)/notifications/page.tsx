@@ -2,6 +2,8 @@ import { requireUser } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { IntegrationList } from "@/components/IntegrationList";
+import { PushSetup } from "@/components/PushSetup";
+import { saveDeadlineSettings, saveSchedule } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Notifications" };
@@ -21,7 +23,7 @@ export default async function NotificationsPage() {
   const [{ data: schedules }, { data: integ }, { data: log }, { data: alerts }] = await Promise.all([
     supabase.from("notification_schedules").select("*").order("schedule"),
     supabase.from("integration_status").select("integration, configured, detail"),
-    supabase.from("notification_log").select("*").order("scheduled_for", { ascending: false }).limit(50),
+    supabase.from("notification_log").select("*").neq("channel", "claim").order("scheduled_for", { ascending: false }).limit(50),
     supabase.from("deadline_alert_settings").select("*").maybeSingle(),
   ]);
 
@@ -30,26 +32,42 @@ export default async function NotificationsPage() {
       <PageHeader title="Notifications" subtitle="All times are Ghana time (Africa/Accra)" />
       <section className="card">
         <h2 className="card-title mb-2">Delivery channels</h2>
-        <p className="mb-2 text-sm text-slate-500">Scheduled reminders will be sent by the server, so they arrive even when the app is closed. Channels marked &ldquo;not yet operational&rdquo; are set up in Phase 5.</p>
         <IntegrationList items={integ ?? []} />
+      </section>
+      <section className="card">
+        <h2 className="card-title mb-3">Push on this device</h2>
+        <PushSetup />
       </section>
       <section className="card">
         <h2 className="card-title mb-3">Scheduled reminders</h2>
         <ul className="divide-y divide-slate-100 dark:divide-navy-800">
           {(schedules ?? []).map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <div>
-                <div className="text-sm font-medium">{s.name}</div>
-                <div className="text-xs text-slate-500">{WHEN[s.key] ?? s.schedule} · {s.description}</div>
-              </div>
-              <div className="flex gap-1">
-                {s.channels.map((c: string) => <span key={c} className="badge bg-navy-50 text-navy-700 dark:bg-navy-800 dark:text-navy-100">{c}</span>)}
-                {!s.enabled && <span className="badge bg-slate-200 text-slate-600">off</span>}
-              </div>
+            <li key={s.id} className="py-3">
+              <form action={saveSchedule} className="flex flex-wrap items-center justify-between gap-2">
+                <input type="hidden" name="id" value={s.id} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">{s.name}</div>
+                  <div className="text-xs text-slate-500">{WHEN[s.key] ?? s.schedule} · {s.description}</div>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <label className="flex items-center gap-1"><input type="checkbox" name="enabled" defaultChecked={s.enabled} className="accent-orange-500" />On</label>
+                  <label className="flex items-center gap-1"><input type="checkbox" name="push" defaultChecked={s.channels.includes("push")} className="accent-orange-500" />Push</label>
+                  <label className="flex items-center gap-1"><input type="checkbox" name="email" defaultChecked={s.channels.includes("email")} className="accent-orange-500" />Email</label>
+                  <button className="btn-ghost !px-2 !py-1">Save</button>
+                </div>
+              </form>
             </li>
           ))}
         </ul>
-        {alerts && <p className="mt-3 text-xs text-slate-500">Deadline alerts: {alerts.days_before.map((d: number) => d === 0 ? "on the day" : `${d} day${d > 1 ? "s" : ""} before`).join(", ")}{alerts.overdue_daily ? ", and daily while overdue" : ""}.</p>}
+        <form action={saveDeadlineSettings} className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 text-xs dark:bg-navy-950">
+          <span className="font-semibold">Deadline alerts (7:00 a.m.):</span>
+          {[7, 3, 1, 0].map((d) => <label key={d} className="flex items-center gap-1"><input type="checkbox" name={`d${d}`} defaultChecked={alerts?.days_before?.includes(d) ?? true} className="accent-orange-500" />{d === 0 ? "On the day" : `${d} day${d > 1 ? "s" : ""} before`}</label>)}
+          <label className="flex items-center gap-1"><input type="checkbox" name="overdue" defaultChecked={alerts?.overdue_daily ?? true} className="accent-orange-500" />Daily while overdue</label>
+          <label className="flex items-center gap-1"><input type="checkbox" name="push" defaultChecked={alerts?.channels?.includes("push") ?? true} className="accent-orange-500" />Push</label>
+          <label className="flex items-center gap-1"><input type="checkbox" name="email" defaultChecked={alerts?.channels?.includes("email") ?? false} className="accent-orange-500" />Email</label>
+          <button className="btn-ghost !px-2 !py-1">Save</button>
+          <span className="w-full text-slate-500">Alerts are combined into one message a day to avoid repetition. Private items are shown without their titles.</span>
+        </form>
       </section>
       <section className="card">
         <h2 className="card-title mb-3">Notification log</h2>
