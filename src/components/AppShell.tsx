@@ -54,7 +54,7 @@ export function AppShell({ children, userName }: { children: React.ReactNode; us
 
   const brand = (
     <div className="mb-6 px-2">
-      <div className="text-lg font-bold text-white">Life Command Centre</div>
+      <div className="text-lg font-bold text-white">Essuman Life OS</div>
       <div className="text-[10px] font-semibold tracking-[0.18em] text-accent-400">FOCUS · BUILD · CONSOLIDATE · GROW</div>
     </div>
   );
@@ -85,7 +85,7 @@ export function AppShell({ children, userName }: { children: React.ReactNode; us
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between bg-navy-900 px-4 py-3 text-white lg:hidden">
         <div>
-          <div className="text-base font-bold">Life Command Centre</div>
+          <div className="text-base font-bold">Essuman Life OS</div>
           <div className="text-[9px] font-semibold tracking-[0.18em] text-accent-400">FOCUS · BUILD · CONSOLIDATE · GROW</div>
         </div>
         <button aria-label="Open menu" onClick={() => setDrawer(true)} className="rounded-lg p-2 hover:bg-navy-800">

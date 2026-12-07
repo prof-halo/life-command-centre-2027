@@ -4,7 +4,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="w-full max-w-md">
         <div className="mb-6 text-center text-white">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-accent-500 text-lg font-bold">27</div>
-          <h1 className="text-2xl font-bold">2027 Life Command Centre</h1>
+          <h1 className="text-2xl font-bold">Essuman Life OS 2027</h1>
           <p className="mt-1 text-sm tracking-[0.2em] text-accent-400">FOCUS. BUILD. CONSOLIDATE. GROW.</p>
         </div>
         <div className="rounded-2xl bg-white p-6 shadow-xl dark:bg-navy-900">{children}</div>

@@ -1,4 +1,4 @@
-# 2027 Life Command Centre
+# Essuman Life OS 2027
 
 Private, invite-only personal operating system for 2027. FOCUS. BUILD. CONSOLIDATE. GROW.
 
