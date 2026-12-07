@@ -7,11 +7,12 @@ import { loadFinance } from "@/lib/finance";
 import { BasisTag, Empty, PageHeader, ProgressBar } from "@/components/ui";
 import { addAccount, addDebt, addSnapshot, addTransaction, setBudget, updateSavingsGoal } from "./actions";
 import { DeleteTxn } from "./DeleteTxn";
+import { WorkbookImport } from "./WorkbookImport";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Personal Finance" };
 
-const TABS = [["overview", "Overview"], ["transactions", "Transactions"], ["budget", "Budget"], ["debts", "Debts"], ["savings", "Savings"], ["accounts", "Accounts & opening balance"]] as const;
+const TABS = [["overview", "Overview"], ["transactions", "Transactions"], ["budget", "Budget"], ["debts", "Debts"], ["savings", "Savings"], ["accounts", "Accounts & opening balance"], ["import", "Update from workbook"]] as const;
 const METHODS = ["Mobile money", "Bank transfer", "Cash", "Card", "Cheque", "Other"];
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ tab?: string; month?: string }> }) {
@@ -59,6 +60,25 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       {overCommitted && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           <b>Planned savings exceed available cash flow.</b> This month you have {fmtGHS(cashAfterCommitments)} left after expenses and debt service, but your planned allocations total {fmtGHS(f.plannedAllocations)}. Consider adjusting them on the Savings tab.
+        </div>
+      )}
+
+      {tab === "import" && (
+        <div className="space-y-4">
+          <WorkbookImport />
+          <div className="card">
+            <h2 className="mb-2 font-semibold">Import history</h2>
+            {f.imports.length ? (
+              <ul className="space-y-1 text-sm">
+                {f.imports.map((i) => (
+                  <li key={i.id} className="flex flex-wrap justify-between gap-2">
+                    <span>{fmtDate(i.imported_at.slice(0, 10))} · {i.file_name ?? "workbook"}</span>
+                    <span className="text-slate-500">{i.rows_added} added, {i.rows_updated} updated · latest entry {i.latest_txn_date ? fmtDate(i.latest_txn_date) : "—"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <Empty>No workbook imports yet.</Empty>}
+          </div>
         </div>
       )}
 
@@ -156,7 +176,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                         <td>{t.description ?? "—"}{t.from_business_id && <span className="ml-1 text-xs text-slate-500">(from business)</span>}</td>
                         <td className="text-slate-500">{catName(t.category_id)}</td>
                         <td className="text-slate-500">{t.payment_method}</td>
-                        <td className={clsx("text-right tabular-nums", t.kind === "income" ? "text-emerald-600" : "")}>{t.kind === "income" ? "+" : "−"}{fmtGHS(Number(t.amount))}</td>
+                        <td className={clsx("text-right tabular-nums", t.kind === "income" || t.flow === "in" ? "text-emerald-600" : "")}>{t.kind === "income" || t.flow === "in" ? "+" : "−"}{fmtGHS(Number(t.amount))}</td>
                         <td className="text-right"><DeleteTxn id={t.id} /></td>
                       </tr>
                     ))}

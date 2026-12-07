@@ -1,12 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Txn = { id: string; txn_date: string; kind: string; amount: number; category_id: string | null; account_id: string | null;
-  description: string | null; payment_method: string | null; from_business_id: string | null; debt_id: string | null; savings_goal_id: string | null; is_family_support: boolean };
+  description: string | null; flow?: string | null; payment_method: string | null; from_business_id: string | null; debt_id: string | null; savings_goal_id: string | null; is_family_support: boolean };
 
 export async function loadFinance(supabase: SupabaseClient, monthStart: string, monthEnd: string) {
   const threeMonthsAgo = new Date(Date.parse(monthStart + "T00:00:00Z"));
   threeMonthsAgo.setUTCMonth(threeMonthsAgo.getUTCMonth() - 3);
-  const [acc, snaps, cats, tx, recent, debts, debtPays, savings, savingsTx, refs, assets, biz] = await Promise.all([
+  const [acc, snaps, cats, tx, recent, debts, debtPays, savings, savingsTx, refs, assets, biz, imports] = await Promise.all([
     supabase.from("fin_accounts").select("*").eq("is_active", true).order("name"),
     supabase.from("fin_balance_snapshots").select("*").order("as_of", { ascending: false }),
     supabase.from("fin_categories").select("*").order("kind").order("name"),
@@ -19,6 +19,7 @@ export async function loadFinance(supabase: SupabaseClient, monthStart: string, 
     supabase.from("fin_reference_figures").select("*"),
     supabase.from("fin_assets").select("*"),
     supabase.from("businesses").select("id, name").order("name"),
+    supabase.from("fin_imports").select("*").order("imported_at", { ascending: false }).limit(10),
   ]);
 
   const transactions = (tx.data ?? []) as Txn[];
@@ -60,7 +61,7 @@ export async function loadFinance(supabase: SupabaseClient, monthStart: string, 
   const emergency = savingsGoals.find((g) => g.is_emergency_fund);
   const emergencyTarget = essentialMonthly ? essentialMonthly * 3 : null;
   const plannedAllocations = savingsGoals.reduce((s, g) => s + Number(g.planned_monthly ?? 0), 0);
-  const assetTotal = (assets.data ?? []).reduce((s, a) => s + Number(a.value), 0);
+  const assetTotal = (assets.data ?? []).filter((a) => a.basis !== "historical_reference").reduce((s, a) => s + Number(a.value), 0);
   const netWorth = cash + investments + assetTotal - debtBalance;
   const openingDone = accounts.some((a) => a.opening_verified) && debtList.every((d) => d.opening_balance !== null);
 
@@ -71,5 +72,5 @@ export async function loadFinance(supabase: SupabaseClient, monthStart: string, 
 
   return { accounts, cash, investments, categories: cats.data ?? [], transactions, month, surplus, debtList, debtOpening, debtBalance,
     debtReductionPct, essentialMonthly, savingsGoals, emergency, emergencyTarget, plannedAllocations, refs: refs.data ?? [],
-    netWorth, assetTotal, openingDone, byCategory, businesses: biz.data ?? [] };
+    netWorth, assetTotal, openingDone, byCategory, businesses: biz.data ?? [], imports: (imports.data ?? []) as { id: string; imported_at: string; file_name: string | null; rows_added: number; rows_updated: number; latest_txn_date: string | null }[] };
 }
