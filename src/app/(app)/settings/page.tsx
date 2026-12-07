@@ -29,6 +29,15 @@ export default async function SettingsPage() {
         <p className="text-sm text-slate-600 dark:text-slate-300">Public registration is disabled. Future users (Personal Assistant, Financial Assistant, Business Manager, Read-only viewer) can only join by your invitation and will see only the modules you grant. The Family module can never be shared.</p>
       </section>
       <section className="card">
+        <h2 className="card-title mb-2">Backup &amp; recovery</h2>
+        <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">Download a complete copy of your data. Keep the JSON file somewhere safe (for example Google Drive). It is the full machine-readable backup used for recovery. The Excel workbook has one sheet per table for reading and analysis.</p>
+        <div className="flex flex-wrap gap-2">
+          <a href="/settings/backup?format=json" className="btn-primary">Download full backup (JSON)</a>
+          <a href="/settings/backup?format=xlsx" className="btn-ghost border border-slate-200 dark:border-navy-700">Download as Excel</a>
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Your data is also stored in Supabase&apos;s managed Postgres database in the cloud. Each download is recorded in the audit log.</p>
+      </section>
+      <section className="card">
         <h2 className="card-title mb-2">Integrations</h2>
         <IntegrationList items={integ ?? []} />
       </section>

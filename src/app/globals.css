@@ -46,3 +46,10 @@ body {
 
 /* Safe area for Android gesture bar when installed */
 @utility pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+
+@media print {
+  aside, header, nav.fixed, .print\:hidden { display: none !important; }
+  body { background: white !important; color: black !important; }
+  main { padding: 0 !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+}
